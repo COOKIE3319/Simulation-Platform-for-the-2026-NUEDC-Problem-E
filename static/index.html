@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E 题拼图仿真平台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --bg: #101318;
+      --panel: #171c23;
+      --panel-2: #1d242d;
+      --border: #303946;
+      --text: #eef3f8;
+      --muted: #9da9b6;
+      --accent: #75b8ff;
+      --accent-2: #8cdaa6;
+      --warn: #ffd27a;
+      --danger: #ff8c8c;
+      --shadow: 0 16px 46px rgb(0 0 0 / 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% -10%, rgb(75 130 190 / 0.2), transparent 36rem),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.9rem;
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      border-color: transparent;
+      background: var(--accent);
+      color: #08111b;
+      font-weight: 700;
+    }
+
+    button.finish {
+      border-color: rgb(140 218 166 / 0.65);
+      color: var(--accent-2);
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      background: #11161c;
+      color: var(--text);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+      font-size: clamp(1.35rem, 2vw, 1.9rem);
+      letter-spacing: 0.01em;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+
+    .subtitle,
+    .muted {
+      color: var(--muted);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .status-row,
+    .actions,
+    .inline-fields {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.68rem;
+      background: rgb(23 28 35 / 0.8);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .badge strong {
+      margin-left: 0.35rem;
+      color: var(--text);
+    }
+
+    .badge.led-green {
+      border-color: rgb(140 218 166 / 0.7);
+      color: var(--accent-2);
+    }
+
+    .badge.led-red {
+      border-color: rgb(255 140 140 / 0.7);
+      color: var(--danger);
+    }
+
+    .setup {
+      display: grid;
+      grid-template-areas:
+        "scene orientation pieces time apply layout"
+        "appearance appearance appearance appearance appearance appearance"
+        "interference interference interference interference interference interference";
+      grid-template-columns: minmax(210px, 1.2fr) minmax(120px, 0.65fr) minmax(125px, 0.6fr) minmax(105px, 0.5fr) auto auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      background: rgb(23 28 35 / 0.78);
+    }
+
+    .setup-scene {
+      grid-area: scene;
+    }
+
+    .setup-pieces {
+      grid-area: pieces;
+    }
+
+    .setup-orientation {
+      grid-area: orientation;
+    }
+
+    .setup-time {
+      grid-area: time;
+    }
+
+    #apply-scene {
+      grid-area: apply;
+    }
+
+    #reset-layout {
+      grid-area: layout;
+    }
+
+    .appearance-picker {
+      min-width: 0;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px 11px;
+      grid-area: appearance;
+    }
+
+    .appearance-picker legend {
+      padding: 0 6px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .appearance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .appearance-grid input[type="color"] {
+      min-height: 36px;
+      padding: 3px 5px;
+      cursor: pointer;
+    }
+
+    .interference-picker {
+      min-width: 0;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px 11px;
+      grid-area: interference;
+    }
+
+    .interference-picker legend {
+      padding: 0 6px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .interference-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .interference-option {
+      display: grid;
+      min-width: 0;
+      min-height: 54px;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 2px 8px;
+      align-content: center;
+      border: 1px solid rgb(48 57 70 / 0.8);
+      border-radius: 8px;
+      padding: 7px 9px;
+      background: rgb(12 16 21 / 0.4);
+      cursor: pointer;
+    }
+
+    .interference-option:has(input:checked) {
+      border-color: rgb(117 184 255 / 0.72);
+      background: rgb(50 105 160 / 0.18);
+    }
+
+    .interference-option input {
+      width: 16px;
+      min-height: 0;
+      height: 16px;
+      margin: 2px 0 0;
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    .interference-option span {
+      overflow: hidden;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .interference-option small {
+      overflow: hidden;
+      grid-column: 2;
+      color: var(--muted);
+      font-size: 0.69rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .interference-hint {
+      margin: 8px 2px 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid.layout-enabled {
+      position: relative;
+      display: block;
+      min-height: 720px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: linear-gradient(150deg, rgb(29 36 45 / 0.96), rgb(19 24 30 / 0.96));
+      box-shadow: var(--shadow);
+    }
+
+    .layout-enabled .dashboard-panel {
+      position: absolute;
+      display: flex;
+      min-width: 300px;
+      min-height: 220px;
+      flex-direction: column;
+      overflow: hidden;
+      transition: box-shadow 120ms ease, border-color 120ms ease;
+    }
+
+    .layout-enabled .dashboard-panel.layout-active {
+      z-index: 50 !important;
+      border-color: var(--accent);
+      box-shadow: 0 22px 60px rgb(0 0 0 / 0.48);
+      user-select: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .layout-enabled .dashboard-panel > .panel-header {
+      flex: 0 0 auto;
+      cursor: move;
+      touch-action: none;
+    }
+
+    .layout-enabled .dashboard-panel > .panel-header::before {
+      color: var(--muted);
+      content: "⠿";
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      margin-right: auto;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .layout-enabled .dashboard-panel > .panel-body {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: auto;
+    }
+
+    .resize-handle {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      z-index: 60;
+      display: none;
+      width: 22px;
+      height: 22px;
+      cursor: nwse-resize;
+      touch-action: none;
+    }
+
+    .resize-handle::after {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 10px;
+      height: 10px;
+      border-right: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      content: "";
+      opacity: 0.75;
+    }
+
+    .layout-enabled .resize-handle {
+      display: block;
+    }
+
+    .camera-stage {
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      padding: 18px;
+      overflow: hidden;
+      background:
+        linear-gradient(45deg, rgb(255 255 255 / 0.018) 25%, transparent 25%) 0 0 / 20px 20px,
+        #0c1015;
+    }
+
+    .layout-enabled .camera-stage {
+      min-height: 0;
+      flex: 1 1 auto;
+    }
+
+    .camera-stage img {
+      display: block;
+      width: min(100%, 720px);
+      max-height: 76vh;
+      object-fit: contain;
+      border: 1px solid #3a424d;
+      box-shadow: 0 18px 40px rgb(0 0 0 / 0.42);
+    }
+
+    .layout-enabled .camera-stage img {
+      max-height: 100%;
+    }
+
+    .camera-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1px;
+      border-top: 1px solid var(--border);
+      background: var(--border);
+    }
+
+    .metric {
+      min-width: 0;
+      padding: 11px 13px;
+      background: var(--panel);
+    }
+
+    .metric span {
+      display: block;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      overflow: hidden;
+      font-size: 0.95rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .command-group + .command-group {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .command-group h3 {
+      margin-bottom: 9px;
+      font-size: 0.9rem;
+    }
+
+    .command-group button {
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .judge-banner {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--border);
+      padding: 9px 11px;
+      background: rgb(0 0 0 / 0.14);
+    }
+
+    .judge-banner.pass {
+      border-color: var(--accent-2);
+    }
+
+    .judge-banner.fail {
+      border-color: var(--danger);
+    }
+
+    .judge-banner strong {
+      font-size: 1.05rem;
+    }
+
+    .failure-reasons {
+      margin-bottom: 14px;
+      border: 1px solid rgb(255 140 140 / 0.36);
+      border-radius: 9px;
+      padding: 11px 13px;
+      background: rgb(120 25 25 / 0.16);
+    }
+
+    .failure-reasons h3 {
+      margin: 0 0 8px;
+      color: var(--danger);
+      font-size: 0.9rem;
+    }
+
+    .failure-reasons ul {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .failure-reasons li strong,
+    .failure-reasons li span,
+    .failure-reasons li small {
+      display: block;
+    }
+
+    .failure-reasons li span {
+      margin-top: 2px;
+      font-size: 0.84rem;
+    }
+
+    .failure-reasons li small {
+      margin-top: 2px;
+      color: var(--muted);
+    }
+
+    .diagnostic-warnings {
+      margin-bottom: 14px;
+      border: 1px solid rgb(255 210 122 / 0.34);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: rgb(120 82 20 / 0.14);
+    }
+
+    .diagnostic-warnings strong {
+      color: var(--warn);
+      font-size: 0.84rem;
+    }
+
+    .diagnostic-warnings ul {
+      margin: 7px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .judge-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px 14px;
+      font-size: 0.86rem;
+    }
+
+    .judge-grid span:nth-child(odd) {
+      color: var(--muted);
+    }
+
+    .judge-grid span:nth-child(even) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-list {
+      display: grid;
+      max-height: 330px;
+      overflow: auto;
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: 56px 104px minmax(0, 1fr);
+      gap: 9px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgb(48 57 70 / 0.65);
+      font-size: 0.8rem;
+    }
+
+    .event:last-child {
+      border-bottom: 0;
+    }
+
+    .event-time,
+    .event-action {
+      color: var(--muted);
+    }
+
+    .notice {
+      min-height: 1.3em;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .notice.error {
+      color: var(--danger);
+    }
+
+    @media (max-width: 960px) {
+      .setup {
+        grid-template-areas:
+          "scene orientation"
+          "pieces time"
+          "apply layout"
+          "appearance appearance"
+          "interference interference";
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .interference-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid.layout-enabled {
+        display: grid;
+        min-height: 0 !important;
+      }
+
+      .layout-enabled .dashboard-panel {
+        position: static !important;
+        display: block;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0;
+        transform: none !important;
+      }
+
+      .layout-enabled .dashboard-panel > .panel-header {
+        cursor: default;
+        touch-action: auto;
+      }
+
+      .layout-enabled .dashboard-panel > .panel-header::before,
+      .layout-enabled .resize-handle {
+        display: none;
+      }
+
+      .camera-stage {
+        min-height: 320px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .camera-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .setup {
+        grid-template-areas:
+          "scene"
+          "orientation"
+          "pieces"
+          "time"
+          "apply"
+          "layout"
+          "appearance"
+          "interference";
+        grid-template-columns: 1fr;
+      }
+
+      .appearance-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .interference-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <h1>E 题拼图仿真平台</h1>
+        <p class="subtitle">官方固定题、现场白片与随机扑克牌面；本页仅用于开发仿真，赛场实机不得使用电脑或互联网</p>
+      </div>
+      <div class="status-row" aria-label="平台状态">
+        <span class="badge">状态<strong id="phase">连接中</strong></span>
+        <span class="badge">计时<strong id="elapsed">0.0 s</strong></span>
+        <span class="badge">夹爪<strong id="gripper">空闲</strong></span>
+        <span class="badge" id="indicator-badge">声光<strong id="indicator">关闭</strong></span>
+      </div>
+    </header>
+
+    <section class="setup" aria-label="赛题场景设置">
+      <label class="setup-scene">赛题场景
+        <select id="scene-mode">
+          <option value="official_fixed">项目一：官方自备碎片</option>
+          <option value="field_white">项目二：现场白色纸片</option>
+          <option value="field_poker">项目二：现场扑克牌图案</option>
+        </select>
+      </label>
+      <label class="setup-orientation">A4 摆放方向
+        <select id="paper-orientation">
+          <option value="portrait">竖向 210 × 297 mm</option>
+          <option value="landscape">横向 297 × 210 mm</option>
+        </select>
+      </label>
+      <label class="setup-pieces">现场碎片数
+        <select id="piece-count">
+          <option value="">随机 2～4 片</option>
+          <option value="2">2 片</option>
+          <option value="3">3 片</option>
+          <option value="4">4 片</option>
+        </select>
+      </label>
+      <label class="setup-time">裁判时限 / s
+        <input id="time-limit" type="number" min="1" max="3600" step="1" value="120">
+      </label>
+      <button type="button" id="apply-scene">应用设置并重置</button>
+      <button type="button" id="reset-layout">恢复默认布局</button>
+      <fieldset class="appearance-picker">
+        <legend>纸张与承载平台（均为纯色，不添加定位标记）</legend>
+        <div class="appearance-grid">
+          <label>A4 纸颜色<input id="paper-color" type="color" value="#8fabc4"></label>
+          <label>分界线颜色<input id="divider-color" type="color" value="#17202a"></label>
+          <label>承载平台颜色<input id="table-color" type="color" value="#292c30"></label>
+        </div>
+      </fieldset>
+      <fieldset class="interference-picker">
+        <legend>干扰类型（可多选）</legend>
+        <div class="interference-grid">
+          <label class="interference-option" title="叠加明显的随机传感器噪声">
+            <input type="checkbox" name="interference" value="camera_noise">
+            <span>视觉 · 图像噪声</span><small>随机传感器噪声</small>
+          </label>
+          <label class="interference-option" title="加入 0.9 px 高斯模糊">
+            <input type="checkbox" name="interference" value="camera_blur">
+            <span>视觉 · 失焦模糊</span><small>0.9 px 高斯模糊</small>
+          </label>
+          <label class="interference-option" title="每帧亮度随机波动约 ±20%">
+            <input type="checkbox" name="interference" value="brightness_jitter">
+            <span>视觉 · 曝光波动</span><small>亮度随机波动 ±20%</small>
+          </label>
+          <label class="interference-option" title="随机加入冷色或暖色色偏">
+            <input type="checkbox" name="interference" value="color_jitter">
+            <span>视觉 · 色温偏移</span><small>随机冷暖色偏</small>
+          </label>
+          <label class="interference-option" title="在纸面上生成位置随机的柔和阴影">
+            <input type="checkbox" name="interference" value="shadow">
+            <span>视觉 · 局部阴影</span><small>随机位置柔和阴影</small>
+          </label>
+          <label class="interference-option" title="画面随机旋转 ±0.7°">
+            <input type="checkbox" name="interference" value="camera_rotation">
+            <span>视觉 · 相机微偏转</span><small>画面旋转 ±0.7°</small>
+          </label>
+          <label class="interference-option" title="抓取坐标加入 σ=0.9 mm 随机误差">
+            <input type="checkbox" name="interference" value="pick_position_error">
+            <span>机械 · 抓取坐标误差</span><small>σ = 0.9 mm</small>
+          </label>
+          <label class="interference-option" title="放置坐标加入 σ=1.2 mm 随机误差">
+            <input type="checkbox" name="interference" value="place_position_error">
+            <span>机械 · 放置坐标误差</span><small>σ = 1.2 mm</small>
+          </label>
+          <label class="interference-option" title="放置角度加入 σ=0.9° 随机误差">
+            <input type="checkbox" name="interference" value="place_angle_error">
+            <span>机械 · 放置角度误差</span><small>σ = 0.9°</small>
+          </label>
+          <label class="interference-option" title="每次抓取有 6% 概率空抓">
+            <input type="checkbox" name="interference" value="pick_failure">
+            <span>机械 · 随机空抓</span><small>单次概率 6%</small>
+          </label>
+        </div>
+        <p class="interference-hint">可任意组合；全部不勾选即为无干扰。</p>
+      </fieldset>
+    </section>
+
+    <div class="grid" id="dashboard">
+      <section class="panel dashboard-panel" data-panel-id="camera" aria-labelledby="camera-title">
+        <div class="panel-header">
+          <h2 id="camera-title">仿真相机实时画面</h2>
+          <div class="actions">
+            <button type="button" id="reset">重置题目</button>
+            <button type="button" class="primary" id="start">一键启动平台 + 后台运行独立程序</button>
+            <button type="button" id="capture">相机拍照</button>
+            <button type="button" class="finish" id="finish">发送完成并裁判</button>
+          </div>
+        </div>
+        <div class="camera-stage">
+          <img id="camera" alt="仿真顶视相机拍摄的 A4 纸与拼图碎片">
+        </div>
+        <div class="camera-meta" aria-label="相机信息">
+          <div class="metric"><span>图像尺寸</span><strong id="resolution">—</strong></div>
+          <div class="metric"><span>A4 最大边占画面</span><strong id="paper-fill">—</strong></div>
+          <div class="metric"><span>图像格式</span><strong>PNG / RGB888</strong></div>
+          <div class="metric"><span>拍照次数</span><strong id="capture-count">0</strong></div>
+          <div class="metric"><span>场景帧</span><strong id="frame-count">0</strong></div>
+          <div class="metric"><span>本轮牌面</span><strong id="card-face">—</strong></div>
+          <div class="metric"><span>独立程序</span><strong id="controller-status">待启动</strong></div>
+        </div>
+      </section>
+
+      <section class="panel dashboard-panel" data-panel-id="manual" aria-labelledby="manual-title">
+          <div class="panel-header"><h2 id="manual-title">手动设备指令</h2></div>
+          <div class="panel-body">
+            <div class="command-group">
+              <h3>抓取 PICK</h3>
+              <div class="field-grid">
+                <label>X / mm<input id="pick-x" type="number" step="0.1" value="100"></label>
+                <label>Y / mm<input id="pick-y" type="number" step="0.1" value="70"></label>
+              </div>
+              <button type="button" id="pick">发送抓取指令</button>
+            </div>
+            <div class="command-group">
+              <h3>放置 PLACE</h3>
+              <div class="field-grid">
+                <label>X / mm<input id="place-x" type="number" step="0.1" value="105"></label>
+                <label>Y / mm<input id="place-y" type="number" step="0.1" value="220"></label>
+                <label>角度 / °<input id="place-angle" type="number" step="0.1" value="0"></label>
+              </div>
+              <button type="button" id="place">发送放置指令</button>
+            </div>
+            <p class="notice" id="notice" role="status" aria-live="polite"></p>
+          </div>
+      </section>
+
+      <section class="panel dashboard-panel" data-panel-id="judge" aria-labelledby="judge-title">
+          <div class="panel-header"><h2 id="judge-title">裁判结果</h2></div>
+          <div class="panel-body" id="judge">
+            <div class="judge-banner">
+              <strong>等待完成信号</strong>
+              <span class="muted">按官方问答检查下半区、最小外接矩形、对应顶点、花纹和用时。</span>
+            </div>
+          </div>
+      </section>
+
+      <section class="panel dashboard-panel" data-panel-id="events" aria-labelledby="events-title">
+          <div class="panel-header"><h2 id="events-title">设备事件</h2></div>
+          <div class="panel-body">
+            <div class="event-list" id="events" aria-live="polite"></div>
+          </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const elements = {
+      phase: document.getElementById("phase"),
+      elapsed: document.getElementById("elapsed"),
+      gripper: document.getElementById("gripper"),
+      indicator: document.getElementById("indicator"),
+      indicatorBadge: document.getElementById("indicator-badge"),
+      camera: document.getElementById("camera"),
+      resolution: document.getElementById("resolution"),
+      paperFill: document.getElementById("paper-fill"),
+      cardFace: document.getElementById("card-face"),
+      captureCount: document.getElementById("capture-count"),
+      frameCount: document.getElementById("frame-count"),
+      controllerStatus: document.getElementById("controller-status"),
+      startButton: document.getElementById("start"),
+      notice: document.getElementById("notice"),
+      events: document.getElementById("events"),
+      judge: document.getElementById("judge")
+    };
+    let lastFrameId = -1;
+    let lastBuzzer = false;
+    let controlsInitialised = false;
+    let requestInFlight = false;
+    let lastControllerPhase = "idle";
+    let lastControllerLog = "";
+    const dashboard = document.getElementById("dashboard");
+    const dashboardPanels = [...dashboard.querySelectorAll(".dashboard-panel")];
+    const layoutStorageKey = "e-puzzle-dashboard-layout-v1";
+    const desktopLayoutQuery = window.matchMedia("(min-width: 961px)");
+    let panelInteraction = null;
+    let highestPanelZ = 10;
+
+    function clamp(value, minimum, maximum) {
+      return Math.min(maximum, Math.max(minimum, value));
+    }
+
+    function defaultDashboardLayout(width) {
+      const gap = 18;
+      const leftWidth = Math.max(500, Math.round(width * 0.64));
+      const rightWidth = Math.max(300, width - leftWidth - gap);
+      const cameraHeight = 700;
+      return {
+        camera: { x: 0, y: 0, width: leftWidth, height: cameraHeight },
+        manual: {
+          x: leftWidth + gap,
+          y: 0,
+          width: rightWidth,
+          height: 350
+        },
+        judge: {
+          x: leftWidth + gap,
+          y: 368,
+          width: rightWidth,
+          height: 430
+        },
+        events: {
+          x: 0,
+          y: cameraHeight + gap,
+          width: leftWidth,
+          height: 330
+        }
+      };
+    }
+
+    function readSavedLayout(width) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(layoutStorageKey));
+        if (!saved?.panels || !saved.boardWidth) return null;
+        const scale = width / saved.boardWidth;
+        return Object.fromEntries(
+          Object.entries(saved.panels).map(([id, value]) => [
+            id,
+            {
+              x: value.x * scale,
+              y: value.y,
+              width: value.width * scale,
+              height: value.height
+            }
+          ])
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function updateDashboardHeight() {
+      if (!desktopLayoutQuery.matches) {
+        dashboard.style.height = "";
+        return;
+      }
+      const bottom = dashboardPanels.reduce((maximum, panel) => {
+        return Math.max(
+          maximum,
+          Number.parseFloat(panel.style.top || "0") + panel.offsetHeight
+        );
+      }, 0);
+      dashboard.style.height = `${Math.max(720, bottom + 20)}px`;
+    }
+
+    function applyDashboardLayout(layout) {
+      const boardWidth = dashboard.clientWidth;
+      for (const panel of dashboardPanels) {
+        const value = layout[panel.dataset.panelId];
+        if (!value) continue;
+        const minimumWidth = panel.dataset.panelId === "camera" ? 430 : 300;
+        const width = clamp(value.width, minimumWidth, boardWidth);
+        const x = clamp(value.x, 0, Math.max(0, boardWidth - width));
+        panel.style.left = `${x}px`;
+        panel.style.top = `${Math.max(0, value.y)}px`;
+        panel.style.width = `${width}px`;
+        panel.style.height = `${Math.max(220, value.height)}px`;
+        panel.style.zIndex = String(++highestPanelZ);
+      }
+      updateDashboardHeight();
+    }
+
+    function saveDashboardLayout() {
+      if (!desktopLayoutQuery.matches) return;
+      const panels = {};
+      for (const panel of dashboardPanels) {
+        panels[panel.dataset.panelId] = {
+          x: Number.parseFloat(panel.style.left || "0"),
+          y: Number.parseFloat(panel.style.top || "0"),
+          width: panel.offsetWidth,
+          height: panel.offsetHeight
+        };
+      }
+      try {
+        localStorage.setItem(
+          layoutStorageKey,
+          JSON.stringify({ boardWidth: dashboard.clientWidth, panels })
+        );
+      } catch (_) {
+        // 无痕模式禁用本地存储时，拖放在本次页面中仍然有效。
+      }
+    }
+
+    function initialiseDashboardLayout(forceDefault = false) {
+      dashboard.classList.add("layout-enabled");
+      if (!desktopLayoutQuery.matches) {
+        for (const panel of dashboardPanels) {
+          panel.removeAttribute("style");
+        }
+        dashboard.style.height = "";
+        return;
+      }
+      const width = dashboard.clientWidth;
+      const layout = forceDefault
+        ? defaultDashboardLayout(width)
+        : readSavedLayout(width) || defaultDashboardLayout(width);
+      applyDashboardLayout(layout);
+    }
+
+    function startPanelInteraction(event, panel, mode) {
+      if (!desktopLayoutQuery.matches || event.button !== 0) return;
+      if (
+        mode === "move"
+        && event.target.closest("button, input, select, a, .resize-handle")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      panel.classList.add("layout-active");
+      panel.style.zIndex = String(++highestPanelZ);
+      panelInteraction = {
+        mode,
+        panel,
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        startX: Number.parseFloat(panel.style.left || "0"),
+        startY: Number.parseFloat(panel.style.top || "0"),
+        startWidth: panel.offsetWidth,
+        startHeight: panel.offsetHeight
+      };
+    }
+
+    window.addEventListener("pointermove", (event) => {
+      if (!panelInteraction) return;
+      const {
+        mode,
+        panel,
+        startClientX,
+        startClientY,
+        startX,
+        startY,
+        startWidth,
+        startHeight
+      } = panelInteraction;
+      const deltaX = event.clientX - startClientX;
+      const deltaY = event.clientY - startClientY;
+      const boardWidth = dashboard.clientWidth;
+      if (mode === "move") {
+        const x = clamp(startX + deltaX, 0, boardWidth - panel.offsetWidth);
+        panel.style.left = `${x}px`;
+        panel.style.top = `${Math.max(0, startY + deltaY)}px`;
+      } else {
+        const minimumWidth = panel.dataset.panelId === "camera" ? 430 : 300;
+        panel.style.width = `${
+          clamp(startWidth + deltaX, minimumWidth, boardWidth - startX)
+        }px`;
+        panel.style.height = `${Math.max(220, startHeight + deltaY)}px`;
+      }
+      updateDashboardHeight();
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!panelInteraction) return;
+      panelInteraction.panel.classList.remove("layout-active");
+      panelInteraction = null;
+      saveDashboardLayout();
+      updateDashboardHeight();
+    });
+
+    for (const panel of dashboardPanels) {
+      const resizeHandle = document.createElement("span");
+      resizeHandle.className = "resize-handle";
+      resizeHandle.setAttribute("aria-hidden", "true");
+      panel.append(resizeHandle);
+      panel.querySelector(":scope > .panel-header").addEventListener(
+        "pointerdown",
+        (event) => startPanelInteraction(event, panel, "move")
+      );
+      resizeHandle.addEventListener(
+        "pointerdown",
+        (event) => startPanelInteraction(event, panel, "resize")
+      );
+    }
+
+    document.getElementById("reset-layout").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(layoutStorageKey);
+      } catch (_) {
+        // 忽略本地存储不可用。
+      }
+      initialiseDashboardLayout(true);
+      setNotice("已恢复默认面板布局。");
+    });
+
+    let layoutResizeTimer = null;
+    window.addEventListener("resize", () => {
+      window.clearTimeout(layoutResizeTimer);
+      layoutResizeTimer = window.setTimeout(
+        () => initialiseDashboardLayout(false),
+        120
+      );
+    });
+    desktopLayoutQuery.addEventListener("change", () =>
+      initialiseDashboardLayout(false)
+    );
+    initialiseDashboardLayout(false);
+
+    function number(id) {
+      return Number(document.getElementById(id).value);
+    }
+
+    function formatSeconds(value) {
+      return Number(value).toFixed(3).replace(/\.?0+$/, "");
+    }
+
+    function phaseLabel(phase) {
+      return { armed: "镜头遮挡", running: "运行中", judged: "已裁判" }[phase] || phase;
+    }
+
+    function controllerLabel(controller) {
+      return {
+        idle: "待启动",
+        running: `运行中 ${controller.elapsed_s.toFixed(1)} s`,
+        succeeded: "已完成",
+        failed: "运行失败",
+        unavailable: "不可用"
+      }[controller.phase] || controller.phase;
+    }
+
+    function playFinishTone() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const context = new AudioContext();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.frequency.value = 880;
+        gain.gain.setValueAtTime(0.08, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.22);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.22);
+      } catch (_) {
+        // 浏览器禁用音频时仍保留 LED 状态提示。
+      }
+    }
+
+    function setNotice(message, isError = false) {
+      elements.notice.textContent = message;
+      elements.notice.classList.toggle("error", isError);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function api(path, body = {}) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const payload = await response.json();
+      if (!payload.ok) {
+        throw new Error(`${payload.error.code}: ${payload.error.message}`);
+      }
+      return payload.result;
+    }
+
+    function renderJudge(result) {
+      if (!result) {
+        elements.judge.innerHTML = `
+          <div class="judge-banner">
+            <strong>等待完成信号</strong>
+            <span class="muted">按官方问答检查下半区、最小外接矩形、对应顶点、花纹和用时。</span>
+          </div>`;
+        return;
+      }
+      const rectangle = result.bounding_rectangle;
+      const score = result.score;
+      const patternLine = result.scene_mode === "field_poker"
+        ? `<span>花色对应</span><span>${result.pattern_valid ? "正确" : "错误"}，中心 ${result.max_pattern_center_error_mm.toFixed(2)} mm / ${result.max_pattern_angle_error_deg.toFixed(2)}°</span>`
+        : "";
+      const failureDetails = !result.success && result.failure_reasons?.length
+        ? `
+          <div class="failure-reasons">
+            <h3>未通过原因（${result.failure_reasons.length} 项）</h3>
+            <ul>
+              ${result.failure_reasons.map((reason) => `
+                <li>
+                  <strong>${escapeHtml(reason.title)}</strong>
+                  <span>${escapeHtml(reason.message)}</span>
+                  <small>要求：${escapeHtml(reason.requirement)}</small>
+                </li>`).join("")}
+            </ul>
+          </div>`
+        : "";
+      const diagnosticDetails = result.diagnostic_warnings?.length
+        ? `
+          <div class="diagnostic-warnings">
+            <strong>几何诊断（不参与官方二值判定）</strong>
+            <ul>
+              ${result.diagnostic_warnings.map((warning) => `
+                <li>${escapeHtml(warning.message)}</li>`).join("")}
+            </ul>
+          </div>`
+        : "";
+      elements.judge.innerHTML = `
+        <div class="judge-banner ${result.success ? "pass" : "fail"}">
+          <strong>${result.success ? "裁判通过" : "裁判未通过"}</strong>
+          <span class="muted">${result.scene_label} · ${score.total.toFixed(1)} / ${score.maximum}</span>
+        </div>
+        ${failureDetails}
+        ${diagnosticDetails}
+        <div class="judge-grid">
+          <span>下半区碎片</span><span>${result.moved_count} / ${result.piece_count}</span>
+          <span>最小外接矩形</span><span>${rectangle.width_mm.toFixed(1)} × ${rectangle.height_mm.toFixed(1)} mm @ ${rectangle.angle_deg.toFixed(1)}°</span>
+          <span>矩形覆盖率</span><span>${result.coverage_percent.toFixed(2)}%</span>
+          <span>重叠面积</span><span>${result.overlap_area_mm2.toFixed(2)} mm²</span>
+          <span>等效空缺面积</span><span>${result.equivalent_gap_area_mm2.toFixed(2)} mm²</span>
+          <span>对应顶点最大误差</span><span>${result.max_corresponding_vertex_error_mm.toFixed(2)} mm</span>
+          ${patternLine}
+          <span>完成用时</span><span>${result.elapsed_s.toFixed(2)} / ${formatSeconds(result.time_limit_s)} s</span>
+        </div>`;
+    }
+
+    function renderEvents(events) {
+      const recent = events.slice(-12).reverse();
+      elements.events.replaceChildren(...recent.map((event) => {
+        const row = document.createElement("div");
+        row.className = "event";
+        const time = document.createElement("span");
+        const action = document.createElement("span");
+        const message = document.createElement("span");
+        time.className = "event-time";
+        action.className = "event-action";
+        time.textContent = event.time.slice(11, 19);
+        action.textContent = event.action;
+        message.textContent = event.message;
+        row.append(time, action, message);
+        return row;
+      }));
+    }
+
+    function renderState(state) {
+      elements.phase.textContent = phaseLabel(state.phase);
+      elements.elapsed.textContent =
+        `${state.elapsed_s.toFixed(1)} / ${formatSeconds(state.time_limit_s)} s`;
+      elements.gripper.textContent =
+        state.held_piece_id === null ? "空闲" : `P${state.held_piece_id + 1}`;
+      elements.indicator.textContent =
+        state.indicators.led === "off"
+          ? "关闭"
+          : `${state.indicators.led === "green" ? "绿灯" : "红灯"} + 蜂鸣`;
+      elements.indicatorBadge.classList.toggle("led-green", state.indicators.led === "green");
+      elements.indicatorBadge.classList.toggle("led-red", state.indicators.led === "red");
+      if (state.indicators.buzzer && !lastBuzzer) {
+        playFinishTone();
+      }
+      lastBuzzer = state.indicators.buzzer;
+      elements.resolution.textContent = `${state.camera.width} × ${state.camera.height}`;
+      elements.paperFill.textContent =
+        `${(state.camera.paper_fill_ratio * 100).toFixed(0)}%`;
+      elements.cardFace.textContent =
+        state.scene.poker_pattern?.label || "非扑克牌模式";
+      elements.captureCount.textContent = state.capture_id;
+      elements.frameCount.textContent = state.frame_id;
+      const controller = state.controller || {
+        phase: "unavailable",
+        running: false,
+        message: "未配置独立程序",
+        log_tail: [],
+        elapsed_s: 0
+      };
+      elements.controllerStatus.textContent = controllerLabel(controller);
+      elements.startButton.textContent =
+        controller.running
+          ? "平台与独立程序运行中…"
+          : "一键启动平台 + 后台运行独立程序";
+      const locked = controller.running;
+      for (const id of [
+        "apply-scene", "reset", "capture", "finish", "pick", "place",
+        "scene-mode", "paper-orientation", "piece-count", "time-limit",
+        "paper-color", "divider-color", "table-color"
+      ]) {
+        document.getElementById(id).disabled = locked;
+      }
+      for (const input of document.querySelectorAll(
+        'input[name="interference"]'
+      )) {
+        input.disabled = locked;
+      }
+      elements.startButton.disabled = locked;
+      if (!locked) {
+        document.getElementById("piece-count").disabled =
+          document.getElementById("scene-mode").value === "official_fixed";
+      }
+      const latestLog = controller.log_tail.at(-1) || "";
+      if (controller.running && latestLog && latestLog !== lastControllerLog) {
+        setNotice(latestLog);
+        lastControllerLog = latestLog;
+      } else if (
+        controller.phase !== lastControllerPhase
+        && controller.phase === "succeeded"
+      ) {
+        setNotice("独立程序完成，裁判通过。");
+      } else if (
+        controller.phase !== lastControllerPhase
+        && controller.phase === "failed"
+      ) {
+        const firstReason = state.judge?.failure_reasons?.[0]?.message;
+        setNotice(
+          firstReason ? `裁判未通过：${firstReason}` : controller.message,
+          true
+        );
+      }
+      lastControllerPhase = controller.phase;
+      if (!controlsInitialised) {
+        document.getElementById("scene-mode").value = state.scene.mode;
+        document.getElementById("paper-orientation").value =
+          state.paper.orientation;
+        document.getElementById("paper-color").value = state.paper.color;
+        document.getElementById("divider-color").value =
+          state.paper.divider_color;
+        document.getElementById("table-color").value =
+          state.paper.table_color;
+        document.getElementById("time-limit").value = state.time_limit_s;
+        const selectedInterferences = new Set(
+          state.scene.interferences || []
+        );
+        for (const input of document.querySelectorAll(
+          'input[name="interference"]'
+        )) {
+          input.checked = selectedInterferences.has(input.value);
+        }
+        document.getElementById("piece-count").disabled = state.scene.mode === "official_fixed";
+        controlsInitialised = true;
+      }
+      if (state.frame_id !== lastFrameId) {
+        lastFrameId = state.frame_id;
+        elements.camera.src = `/api/camera.png?frame=${state.frame_id}`;
+      }
+      renderJudge(state.judge);
+      renderEvents(state.events);
+    }
+
+    async function refresh() {
+      if (requestInFlight) return;
+      requestInFlight = true;
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        const payload = await response.json();
+        renderState(payload.result);
+      } catch (error) {
+        setNotice(`平台连接失败：${error.message}`, true);
+      } finally {
+        requestInFlight = false;
+      }
+    }
+
+    async function runAction(action, successMessage) {
+      try {
+        await action();
+        setNotice(successMessage);
+        await refresh();
+      } catch (error) {
+        setNotice(error.message, true);
+      }
+    }
+
+    function resetScene() {
+      const mode = document.getElementById("scene-mode").value;
+      const paperOrientation =
+        document.getElementById("paper-orientation").value;
+      const countValue = document.getElementById("piece-count").value;
+      const timeLimit = Number(document.getElementById("time-limit").value);
+      const interferences = [
+        ...document.querySelectorAll('input[name="interference"]:checked')
+      ].map((input) => input.value);
+      const payload = {
+        mode,
+        interferences,
+        paper_orientation: paperOrientation,
+        paper_color: document.getElementById("paper-color").value,
+        divider_color: document.getElementById("divider-color").value,
+        table_color: document.getElementById("table-color").value,
+        time_limit_s: timeLimit
+      };
+      if (mode !== "official_fixed" && countValue) {
+        payload.piece_count = Number(countValue);
+      }
+      return api("/api/reset", payload);
+    }
+
+    document.getElementById("scene-mode").addEventListener("change", (event) => {
+      document.getElementById("piece-count").disabled =
+        event.target.value === "official_fixed";
+    });
+    document.getElementById("apply-scene").addEventListener("click", () =>
+      runAction(resetScene, "场景和干扰设置已应用，摄像头当前处于遮挡状态。")
+    );
+    document.getElementById("reset").addEventListener("click", () =>
+      runAction(resetScene, "已按当前设置重新生成题目。")
+    );
+    document.getElementById("start").addEventListener("click", () =>
+      runAction(
+        () => api("/api/controller/run"),
+        "已启动计时和独立程序，正在拍照、求解并移动碎片。"
+      )
+    );
+    document.getElementById("capture").addEventListener("click", () =>
+      runAction(() => api("/api/capture"), "相机拍照完成。")
+    );
+    document.getElementById("finish").addEventListener("click", () =>
+      runAction(() => api("/api/finish"), "完成信号已发送，裁判结束。")
+    );
+    document.getElementById("pick").addEventListener("click", () =>
+      runAction(
+        () => api("/api/pick", { x_mm: number("pick-x"), y_mm: number("pick-y") }),
+        "抓取指令执行完成。"
+      )
+    );
+    document.getElementById("place").addEventListener("click", () =>
+      runAction(
+        () => api("/api/place", {
+          x_mm: number("place-x"),
+          y_mm: number("place-y"),
+          angle_deg: number("place-angle")
+        }),
+        "放置指令执行完成。"
+      )
+    );
+
+    refresh();
+    window.setInterval(refresh, 350);
+  </script>
+</body>
+</html>

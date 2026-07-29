@@ -1,0 +1,333 @@
+{
+  "name": "English Pattern Playing Cards",
+  "card_count": 54,
+  "source_page": "https://commons.wikimedia.org/wiki/File:English_pattern_playing_cards_deck_PLUS_CC0.svg",
+  "source_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/English_pattern_playing_cards_deck_PLUS_CC0.svg/3840px-English_pattern_playing_cards_deck_PLUS_CC0.svg.png",
+  "license": "CC0-1.0",
+  "cards": [
+    {
+      "id": "ace_of_spades",
+      "name": "Ace of Spades",
+      "file": "ace_of_spades.png",
+      "sha256": "efe6b0a4d12f657dbfc0022cd68a27ead9731ef44bf2e04e52f8a68857610628"
+    },
+    {
+      "id": "2_of_spades",
+      "name": "2 of Spades",
+      "file": "2_of_spades.png",
+      "sha256": "e8835f009d63a5d3cf57c60d2b09810c6be616d0175d03b8eb1bf45b48bae894"
+    },
+    {
+      "id": "3_of_spades",
+      "name": "3 of Spades",
+      "file": "3_of_spades.png",
+      "sha256": "a484af7aa63a803b32fbefe24d9a3fc4eff9212afaa027a0bb03832943db051a"
+    },
+    {
+      "id": "4_of_spades",
+      "name": "4 of Spades",
+      "file": "4_of_spades.png",
+      "sha256": "889aef9ed73e1dd7fac8d3df717abd270451d686e79b4acf248ebb32db175709"
+    },
+    {
+      "id": "5_of_spades",
+      "name": "5 of Spades",
+      "file": "5_of_spades.png",
+      "sha256": "de6d4002eddb5e2b718e016ea0cb7395c010153568327673882dbab8a00fc13e"
+    },
+    {
+      "id": "6_of_spades",
+      "name": "6 of Spades",
+      "file": "6_of_spades.png",
+      "sha256": "10a731d5a37fe598257890808da20a91ee62a16bd8bdcd38b8c723114473cf6d"
+    },
+    {
+      "id": "7_of_spades",
+      "name": "7 of Spades",
+      "file": "7_of_spades.png",
+      "sha256": "275052877673e8742bfb55cbef963b045fd3cbe64d7736e91a01d6316066fcab"
+    },
+    {
+      "id": "8_of_spades",
+      "name": "8 of Spades",
+      "file": "8_of_spades.png",
+      "sha256": "f0407f74843e17bbf8fab77943838ea633c9404d5e14d089371eea5290a7aa4d"
+    },
+    {
+      "id": "9_of_spades",
+      "name": "9 of Spades",
+      "file": "9_of_spades.png",
+      "sha256": "ff7bf0b982f6c20b1713f1c73b2bab118ad25cb968d643936cbeeffa935df1a6"
+    },
+    {
+      "id": "10_of_spades",
+      "name": "10 of Spades",
+      "file": "10_of_spades.png",
+      "sha256": "e9c1ab234d441c63fc0534d0b0fc92d5d8e88b95e4b59caf5f23a67ca51f271a"
+    },
+    {
+      "id": "jack_of_spades",
+      "name": "Jack of Spades",
+      "file": "jack_of_spades.png",
+      "sha256": "09ded3f78826df523fb0007317e8a2db95482a6522ad164a2b1be0c560253f00"
+    },
+    {
+      "id": "queen_of_spades",
+      "name": "Queen of Spades",
+      "file": "queen_of_spades.png",
+      "sha256": "0a1a4d7520640953831a16e6fe37966284c9e73542995b34bb37fbe2b1fa3eb2"
+    },
+    {
+      "id": "king_of_spades",
+      "name": "King of Spades",
+      "file": "king_of_spades.png",
+      "sha256": "620090add9251971cd33159983523eb6832d42129bb785f5e4b6987762582c0b"
+    },
+    {
+      "id": "ace_of_hearts",
+      "name": "Ace of Hearts",
+      "file": "ace_of_hearts.png",
+      "sha256": "2c0af31f6678c0b87446885e458e3a7620c98c44f98d9774934c26675885fafb"
+    },
+    {
+      "id": "2_of_hearts",
+      "name": "2 of Hearts",
+      "file": "2_of_hearts.png",
+      "sha256": "037762f78ba4f67fe455a11930635a6d972d5baaef52032db2161ce5732af6ee"
+    },
+    {
+      "id": "3_of_hearts",
+      "name": "3 of Hearts",
+      "file": "3_of_hearts.png",
+      "sha256": "927c3b76d412b33ef9e95428fa6be4d3a30b83543bef077b4f3da7668334f059"
+    },
+    {
+      "id": "4_of_hearts",
+      "name": "4 of Hearts",
+      "file": "4_of_hearts.png",
+      "sha256": "d19dda99447e0f1ad4443630d84140d077d0f8c65d947c057ab4bd2d9c8f0267"
+    },
+    {
+      "id": "5_of_hearts",
+      "name": "5 of Hearts",
+      "file": "5_of_hearts.png",
+      "sha256": "06b9a45695c2be185f4ff54228ca60048a8f77b5e2c9287c7dfa82e86bf71a5f"
+    },
+    {
+      "id": "6_of_hearts",
+      "name": "6 of Hearts",
+      "file": "6_of_hearts.png",
+      "sha256": "37ba1ec0ca7a20be160f7c64ba0ba1f30f4b84bea510fca41f3e2b8ee4628965"
+    },
+    {
+      "id": "7_of_hearts",
+      "name": "7 of Hearts",
+      "file": "7_of_hearts.png",
+      "sha256": "f2dfc9c3bb22fcc89556cd21ac6359a2784f2799bbe06296e84512deab0edb64"
+    },
+    {
+      "id": "8_of_hearts",
+      "name": "8 of Hearts",
+      "file": "8_of_hearts.png",
+      "sha256": "4830409d9294a51bfe52e4bb19e30f31ace6fda3570d34aa63314f08f428e66f"
+    },
+    {
+      "id": "9_of_hearts",
+      "name": "9 of Hearts",
+      "file": "9_of_hearts.png",
+      "sha256": "1f0d135d8cfdc58edff9777fd921780c401af137a7a2ce0d08a7d04f4f503e8c"
+    },
+    {
+      "id": "10_of_hearts",
+      "name": "10 of Hearts",
+      "file": "10_of_hearts.png",
+      "sha256": "72deb057495ab341a3fc71d309c173b808374e9b2b1e5511cfcafbdc20d07586"
+    },
+    {
+      "id": "jack_of_hearts",
+      "name": "Jack of Hearts",
+      "file": "jack_of_hearts.png",
+      "sha256": "cee912f0d0461c185855e9162c4432cf0c8c6339c0b72cca87dd9233f979d8d7"
+    },
+    {
+      "id": "queen_of_hearts",
+      "name": "Queen of Hearts",
+      "file": "queen_of_hearts.png",
+      "sha256": "587afda83fc927a0b094b458c70e6ac13e5dd75fd9eecae43d3baceafa884bea"
+    },
+    {
+      "id": "king_of_hearts",
+      "name": "King of Hearts",
+      "file": "king_of_hearts.png",
+      "sha256": "6066cf920d8a4ed4b12dc5e18bab39621861c76286ee4fa49eaeecc1aa4d294a"
+    },
+    {
+      "id": "ace_of_diamonds",
+      "name": "Ace of Diamonds",
+      "file": "ace_of_diamonds.png",
+      "sha256": "f9cd038c856288a99de39798a875cdaaf2acebc3f5edee3d0ef9e4a278febef6"
+    },
+    {
+      "id": "2_of_diamonds",
+      "name": "2 of Diamonds",
+      "file": "2_of_diamonds.png",
+      "sha256": "a5ec2376464ad854cb43a5f6b30d278946c18af0bb927016c9393c94f36be45c"
+    },
+    {
+      "id": "3_of_diamonds",
+      "name": "3 of Diamonds",
+      "file": "3_of_diamonds.png",
+      "sha256": "03527d70fb6d57a38a8ec9371af72f1d3e3491ec3cc1f0593e3d0ea6af91e077"
+    },
+    {
+      "id": "4_of_diamonds",
+      "name": "4 of Diamonds",
+      "file": "4_of_diamonds.png",
+      "sha256": "b76a12fb4d030c6d6d343a504320990f2699eafa8c9aa3258fa720f6644fee9b"
+    },
+    {
+      "id": "5_of_diamonds",
+      "name": "5 of Diamonds",
+      "file": "5_of_diamonds.png",
+      "sha256": "96d5c30cf98b68f2ba9aabf1e0ad53958b0f6786c7d5fbedd38d97c7398b00a9"
+    },
+    {
+      "id": "6_of_diamonds",
+      "name": "6 of Diamonds",
+      "file": "6_of_diamonds.png",
+      "sha256": "05d65c037b4ec7342909c26d294a0a81dbc0faabf33f784e12687143c50b2ffe"
+    },
+    {
+      "id": "7_of_diamonds",
+      "name": "7 of Diamonds",
+      "file": "7_of_diamonds.png",
+      "sha256": "fb842cc3b7601f1f3cf4ed5dc5371ee68f0e44edadd1a89144ec844138d03dc7"
+    },
+    {
+      "id": "8_of_diamonds",
+      "name": "8 of Diamonds",
+      "file": "8_of_diamonds.png",
+      "sha256": "a24464c87256b8cc490c2ec1f7a08338277ecc0a8799146ed321a4c029f82a5d"
+    },
+    {
+      "id": "9_of_diamonds",
+      "name": "9 of Diamonds",
+      "file": "9_of_diamonds.png",
+      "sha256": "1cf2fc53752132d3cdd971b9563fe7803b4de2518fb2a1fb6bd87262e9843027"
+    },
+    {
+      "id": "10_of_diamonds",
+      "name": "10 of Diamonds",
+      "file": "10_of_diamonds.png",
+      "sha256": "07b442d2dde365d3deab18d76e8ce6e51f07bd5a7ddfc5bc5c88f1aefaf6f1e2"
+    },
+    {
+      "id": "jack_of_diamonds",
+      "name": "Jack of Diamonds",
+      "file": "jack_of_diamonds.png",
+      "sha256": "469763f8646d757b65856a4591e6a00853c7a165ad8e02fff3f781d8a1d8fc30"
+    },
+    {
+      "id": "queen_of_diamonds",
+      "name": "Queen of Diamonds",
+      "file": "queen_of_diamonds.png",
+      "sha256": "c75e7a2b385fb257671e1162fc2139c6fb7b6da34cfd75b615f6e0fe601059e5"
+    },
+    {
+      "id": "king_of_diamonds",
+      "name": "King of Diamonds",
+      "file": "king_of_diamonds.png",
+      "sha256": "8f4c7b66f3d020fe7a86d674976810fd187a743d64d9de63172828911fc2d14d"
+    },
+    {
+      "id": "ace_of_clubs",
+      "name": "Ace of Clubs",
+      "file": "ace_of_clubs.png",
+      "sha256": "a7ac42be6e40b838459b240d3d247c8e614afaeac161f7ca587ae5642d27486b"
+    },
+    {
+      "id": "2_of_clubs",
+      "name": "2 of Clubs",
+      "file": "2_of_clubs.png",
+      "sha256": "14f771f0968f500b105bb48c1b789ef8f5ab47862b743aaabd0784c9ed29d2a7"
+    },
+    {
+      "id": "3_of_clubs",
+      "name": "3 of Clubs",
+      "file": "3_of_clubs.png",
+      "sha256": "2b7c22c1c495400ffb5559676c3e1c15aa139ed54b80a7618f126c54d8bb1558"
+    },
+    {
+      "id": "4_of_clubs",
+      "name": "4 of Clubs",
+      "file": "4_of_clubs.png",
+      "sha256": "1d97b0e7a44f88517a298bc8ab2342baf7caa7814e665b1f1ec09e307e1c3874"
+    },
+    {
+      "id": "5_of_clubs",
+      "name": "5 of Clubs",
+      "file": "5_of_clubs.png",
+      "sha256": "f35c2386d7ec991229b34620ee4c1c92306a13026e415c2d5074c8ffcc459f1f"
+    },
+    {
+      "id": "6_of_clubs",
+      "name": "6 of Clubs",
+      "file": "6_of_clubs.png",
+      "sha256": "1707290103d1258ac366a8a7d45e7b254c47e3a6d797f77ccbb85265b6086874"
+    },
+    {
+      "id": "7_of_clubs",
+      "name": "7 of Clubs",
+      "file": "7_of_clubs.png",
+      "sha256": "99ad1e93082e50f4dba220244486a62ab1f311564f61aa054fcb694dd6e10621"
+    },
+    {
+      "id": "8_of_clubs",
+      "name": "8 of Clubs",
+      "file": "8_of_clubs.png",
+      "sha256": "6c9b037985363672d53069f29cc85937b6623469bb8a549d14c274b1f9051ae7"
+    },
+    {
+      "id": "9_of_clubs",
+      "name": "9 of Clubs",
+      "file": "9_of_clubs.png",
+      "sha256": "da8558b6f6365846f10a2fed6f9194fc0291454a81ee7d8d844bbbb62b526d05"
+    },
+    {
+      "id": "10_of_clubs",
+      "name": "10 of Clubs",
+      "file": "10_of_clubs.png",
+      "sha256": "2e521f25d5c009b6c8be6e1224be62485ee81cb8647779e420adb16bb80e4f74"
+    },
+    {
+      "id": "jack_of_clubs",
+      "name": "Jack of Clubs",
+      "file": "jack_of_clubs.png",
+      "sha256": "4dccc4a27d8972afbe62fba71880d73f1bfc5e12b6576bf70ad38b0b4cc02737"
+    },
+    {
+      "id": "queen_of_clubs",
+      "name": "Queen of Clubs",
+      "file": "queen_of_clubs.png",
+      "sha256": "f123df0838311ae8321883db9d884da7ddb2591f80345633f660997cb1fd2913"
+    },
+    {
+      "id": "king_of_clubs",
+      "name": "King of Clubs",
+      "file": "king_of_clubs.png",
+      "sha256": "8fedf93fa9cd8c1a4d0301ff633408dd2b7932ee464bbb8ab946460d07e934a5"
+    },
+    {
+      "id": "black_joker",
+      "name": "Black Joker",
+      "file": "black_joker.png",
+      "sha256": "194147d172d97b4215c2a8c8156e03086a6aaf18555cf8545e4104935a0c7617"
+    },
+    {
+      "id": "red_joker",
+      "name": "Red Joker",
+      "file": "red_joker.png",
+      "sha256": "382bde2ade769bd856b42ff5358786e8821e063150dddede613c997805a34e36"
+    }
+  ]
+}

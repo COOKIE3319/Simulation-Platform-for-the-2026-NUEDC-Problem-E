@@ -1,0 +1,58 @@
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Python environments and packaging
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs, temporary files and crash dumps
+*.log
+*.tmp
+*.temp
+*.pid
+*.stackdump
+
+# Simulator-generated runtime data
+/runtime/*
+!/runtime/.gitkeep
+
+# Independent-program captures, overlays and reports
+/independent_program/output/*
+!/independent_program/output/.gitkeep
+
+# Local private backups must never be committed
+*_private_backup*/
+*_recognition_backup*/
+private_backup/
+

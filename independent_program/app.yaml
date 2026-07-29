@@ -1,0 +1,10 @@
+id: e_puzzle_controller
+name: E Puzzle Controller
+name[zh]: E题拼图独立程序
+version: 1.0.0
+author: E Puzzle Team
+desc: Interface scaffold for camera recognition, puzzle solving, and ESP32-S3 motion
+exclude:
+  - __pycache__
+  - output
+  - tests
