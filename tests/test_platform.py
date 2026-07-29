@@ -12,7 +12,7 @@ from PIL import Image, ImageStat
 from controller_sdk.sim_device import SimPlatform
 from puzzle_sim import PuzzleSimulator, SimulationError
 from puzzle_sim.bridge import DeviceBridge
-from puzzle_sim.geometry import rotate
+from puzzle_sim.geometry import polygon_area, rotate
 from puzzle_sim.web import ControllerProcessManager, WebConsoleServer
 
 
@@ -323,9 +323,105 @@ class PuzzleSimulatorTests(unittest.TestCase):
             self.assertLessEqual(state["scene"]["target_width_mm"], 120)
             self.assertGreaterEqual(state["scene"]["target_height_mm"], 50)
             self.assertLessEqual(state["scene"]["target_height_mm"], 90)
-            for piece in state["pieces"]:
+            self.assertIn(
+                state["scene"]["cut_variant"],
+                {
+                    "single_oblique",
+                    "non_intersecting",
+                    "cross",
+                    "t_shape",
+                    "double_t",
+                },
+            )
+            width = state["scene"]["target_width_mm"]
+            height = state["scene"]["target_height_mm"]
+            total_area = 0.0
+            for piece, source_piece in zip(
+                state["pieces"],
+                self.simulator._pieces,
+            ):
                 self.assertLessEqual(piece["edge_count"], 5)
                 self.assertGreaterEqual(min(piece["edge_lengths_mm"]), 20.0)
+                polygon = source_piece.template_points
+                total_area += polygon_area(polygon)
+                has_outer_edge = any(
+                    (
+                        abs(first[0]) <= 1e-6
+                        and abs(second[0]) <= 1e-6
+                    )
+                    or (
+                        abs(first[0] - width) <= 1e-6
+                        and abs(second[0] - width) <= 1e-6
+                    )
+                    or (
+                        abs(first[1]) <= 1e-6
+                        and abs(second[1]) <= 1e-6
+                    )
+                    or (
+                        abs(first[1] - height) <= 1e-6
+                        and abs(second[1] - height) <= 1e-6
+                    )
+                    for first, second in zip(
+                        polygon,
+                        polygon[1:] + polygon[:1],
+                    )
+                )
+                self.assertTrue(has_outer_edge)
+            self.assertAlmostEqual(total_area, width * height, places=4)
+
+    def test_field_cut_topologies_are_randomised_automatically(self) -> None:
+        variants: set[str] = set()
+        for count in (3, 4):
+            for seed in range(1, 41):
+                state = self.simulator.reset(
+                    seed=seed,
+                    mode="field_white",
+                    interferences=[],
+                    piece_count=count,
+                )
+                variants.add(state["scene"]["cut_variant"])
+        self.assertTrue(
+            {
+                "non_intersecting",
+                "cross",
+                "t_shape",
+                "double_t",
+            }.issubset(variants)
+        )
+
+    def test_cross_cut_has_one_internal_four_piece_intersection(self) -> None:
+        state = self.simulator.reset(
+            seed=7,
+            mode="field_white",
+            interferences=[],
+            piece_count=4,
+        )
+        self.assertEqual(state["scene"]["cut_variant"], "cross")
+        width = state["scene"]["target_width_mm"]
+        height = state["scene"]["target_height_mm"]
+        occurrences: dict[tuple[float, float], int] = {}
+        for piece in self.simulator._pieces:
+            for point in piece.template_points:
+                key = (round(point[0], 5), round(point[1], 5))
+                occurrences[key] = occurrences.get(key, 0) + 1
+        common_points = [
+            point
+            for point, occurrence_count in occurrences.items()
+            if occurrence_count == 4
+            and 0.0 < point[0] < width
+            and 0.0 < point[1] < height
+        ]
+        self.assertEqual(len(common_points), 1)
+
+    def test_t_cut_is_two_cuts_and_three_pieces(self) -> None:
+        state = self.simulator.reset(
+            seed=5,
+            mode="field_white",
+            interferences=[],
+            piece_count=3,
+        )
+        self.assertEqual(state["scene"]["cut_variant"], "t_shape")
+        self.assertEqual(state["scene"]["piece_count"], 3)
 
     def test_poker_mode_exact_solution_passes_pattern_judge(self) -> None:
         self.simulator.reset(

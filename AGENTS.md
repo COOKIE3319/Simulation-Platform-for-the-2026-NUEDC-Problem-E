@@ -371,6 +371,16 @@ pick_failure
 新代码应使用 `interferences=[...]`。旧的 `interference="none|mild|strong|extreme"`
 仍被兼容，但网页使用的是可多选干扰。
 
+现场题没有单独的切割方式参数。每次 `reset()` 会根据碎片数自动随机选择
+单刀斜切、多刀不交叉、完整交叉、T 字半交叉或双侧半交叉。实际结果记录在
+`state["scene"]["cut_variant"]` 和 `cut_variant_label`。所有候选都会先检查：
+
+- 数量不大于 4；
+- 每片 3～5 条边；
+- 每条边不短于 20 mm；
+- 每片至少有一条边位于目标矩形外边；
+- 所有碎片总面积与目标矩形面积一致。
+
 ## 7. 相机和坐标
 
 `platform.camera.read()` 每调用一次就触发一次新拍照：

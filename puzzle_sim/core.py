@@ -14,11 +14,13 @@ from .geometry import (
     Polygon,
     bounds,
     centroid,
+    cross,
     ensure_positive,
     intersection_area,
     point_in_polygon,
     polygon_area,
     rotate,
+    sub,
     transform,
 )
 
@@ -42,6 +44,15 @@ SCENE_MODES: dict[str, dict[str, Any]] = {
         "score_max": 30,
         "description": "现场随机 2～4 片白底扑克牌图案",
     },
+}
+
+CUT_VARIANT_LABELS = {
+    "official": "项目一固定切法",
+    "single_oblique": "单刀自由斜切",
+    "non_intersecting": "多刀互不交叉",
+    "cross": "两刀完整交叉",
+    "t_shape": "两刀 T 形半交叉",
+    "double_t": "三刀双侧半交叉",
 }
 
 POKER_RANKS = (
@@ -326,6 +337,7 @@ class PuzzleSimulator:
         self._divider_color = "#17202a"
         self._table_color = "#292c30"
         self._poker_pattern: dict[str, str] | None = None
+        self._cut_variant_key = "official"
         self._piece_count = 4
         self._target_width_mm = 100.0
         self._target_height_mm = 60.0
@@ -474,6 +486,277 @@ class PuzzleSimulator:
             ensure_positive([left_lower, bottom_right, bottom_left]),
         ]
 
+    @staticmethod
+    def _clean_polygon(points: list[Point]) -> Polygon:
+        epsilon = 1e-7
+        cleaned: list[Point] = []
+        for point in points:
+            if not cleaned or math.dist(point, cleaned[-1]) > epsilon:
+                cleaned.append(point)
+        if len(cleaned) > 1 and math.dist(cleaned[0], cleaned[-1]) <= epsilon:
+            cleaned.pop()
+
+        changed = True
+        while changed and len(cleaned) >= 3:
+            changed = False
+            for index, point in enumerate(cleaned):
+                previous = cleaned[index - 1]
+                following = cleaned[(index + 1) % len(cleaned)]
+                first = sub(point, previous)
+                second = sub(following, point)
+                dot = first[0] * second[0] + first[1] * second[1]
+                if abs(cross(first, second)) <= epsilon and dot >= 0.0:
+                    cleaned.pop(index)
+                    changed = True
+                    break
+        return ensure_positive(cleaned)
+
+    @classmethod
+    def _clip_polygon_by_line(
+        cls,
+        polygon: Polygon,
+        line_a: Point,
+        line_b: Point,
+        *,
+        keep_positive: bool,
+    ) -> Polygon:
+        epsilon = 1e-8
+
+        def side(point: Point) -> float:
+            return cross(sub(line_b, line_a), sub(point, line_a))
+
+        output: list[Point] = []
+        for index, current in enumerate(polygon):
+            following = polygon[(index + 1) % len(polygon)]
+            current_side = side(current)
+            following_side = side(following)
+            current_inside = (
+                current_side >= -epsilon
+                if keep_positive
+                else current_side <= epsilon
+            )
+            following_inside = (
+                following_side >= -epsilon
+                if keep_positive
+                else following_side <= epsilon
+            )
+            if current_inside:
+                output.append(current)
+            if current_inside != following_inside:
+                ratio = current_side / (current_side - following_side)
+                output.append(
+                    (
+                        current[0] + (following[0] - current[0]) * ratio,
+                        current[1] + (following[1] - current[1]) * ratio,
+                    )
+                )
+        return cls._clean_polygon(output)
+
+    @classmethod
+    def _split_polygon_by_line(
+        cls,
+        polygon: Polygon,
+        line_a: Point,
+        line_b: Point,
+    ) -> list[Polygon]:
+        direction = sub(line_b, line_a)
+        sides = [cross(direction, sub(point, line_a)) for point in polygon]
+        if max(sides) <= 1e-8 or min(sides) >= -1e-8:
+            return [polygon]
+        first = cls._clip_polygon_by_line(
+            polygon,
+            line_a,
+            line_b,
+            keep_positive=True,
+        )
+        second = cls._clip_polygon_by_line(
+            polygon,
+            line_a,
+            line_b,
+            keep_positive=False,
+        )
+        if len(first) < 3 or len(second) < 3:
+            return [polygon]
+        return [first, second]
+
+    @classmethod
+    def _split_all_by_line(
+        cls,
+        polygons: list[Polygon],
+        line_a: Point,
+        line_b: Point,
+    ) -> list[Polygon]:
+        result: list[Polygon] = []
+        for polygon in polygons:
+            result.extend(cls._split_polygon_by_line(polygon, line_a, line_b))
+        return result
+
+    @staticmethod
+    def _rectangle_polygon(width: float, height: float) -> Polygon:
+        return [(0.0, 0.0), (width, 0.0), (width, height), (0.0, height)]
+
+    def _random_boundary_point(
+        self,
+        edge: str,
+        width: float,
+        height: float,
+    ) -> Point:
+        margin = 20.0
+        if edge == "top":
+            return self._rng.uniform(margin, width - margin), 0.0
+        if edge == "right":
+            return width, self._rng.uniform(margin, height - margin)
+        if edge == "bottom":
+            return self._rng.uniform(margin, width - margin), height
+        return 0.0, self._rng.uniform(margin, height - margin)
+
+    def _single_cut_polygons(
+        self,
+        width: float,
+        height: float,
+    ) -> list[Polygon]:
+        first_edge, second_edge = self._rng.sample(
+            ("top", "right", "bottom", "left"),
+            2,
+        )
+        return self._split_polygon_by_line(
+            self._rectangle_polygon(width, height),
+            self._random_boundary_point(first_edge, width, height),
+            self._random_boundary_point(second_edge, width, height),
+        )
+
+    def _cross_cut_polygons(
+        self,
+        width: float,
+        height: float,
+    ) -> list[Polygon]:
+        margin = 20.0
+        first_a = (0.0, self._rng.uniform(margin, height - margin))
+        first_b = (width, self._rng.uniform(margin, height - margin))
+        second_a = (self._rng.uniform(margin, width - margin), 0.0)
+        second_b = (self._rng.uniform(margin, width - margin), height)
+        polygons = self._split_all_by_line(
+            [self._rectangle_polygon(width, height)],
+            first_a,
+            first_b,
+        )
+        return self._split_all_by_line(
+            polygons,
+            second_a,
+            second_b,
+        )
+
+    def _random_partition(
+        self,
+        total: float,
+        count: int,
+    ) -> list[float]:
+        slack = total - count * 20.0
+        if slack < -1e-8:
+            return []
+        weights = [self._rng.uniform(0.25, 1.0) for _ in range(count)]
+        weight_sum = sum(weights)
+        return [
+            20.0 + max(0.0, slack) * weight / weight_sum
+            for weight in weights
+        ]
+
+    def _non_intersecting_polygons(
+        self,
+        count: int,
+        width: float,
+        height: float,
+    ) -> list[Polygon]:
+        orientations = ["vertical"]
+        if height >= count * 20.0:
+            orientations.append("horizontal")
+        orientation = self._rng.choice(orientations)
+        total = width if orientation == "vertical" else height
+        first_parts = self._random_partition(total, count)
+        second_parts = self._random_partition(total, count)
+        first_positions: list[float] = []
+        second_positions: list[float] = []
+        running_first = 0.0
+        running_second = 0.0
+        for index in range(count - 1):
+            running_first += first_parts[index]
+            running_second += second_parts[index]
+            first_positions.append(running_first)
+            second_positions.append(running_second)
+
+        polygons = [self._rectangle_polygon(width, height)]
+        for first, second in zip(first_positions, second_positions):
+            if orientation == "vertical":
+                line_a, line_b = (first, 0.0), (second, height)
+            else:
+                line_a, line_b = (0.0, first), (width, second)
+            polygons = self._split_all_by_line(polygons, line_a, line_b)
+        return polygons
+
+    def _t_cut_polygons(
+        self,
+        width: float,
+        height: float,
+        *,
+        split_both_sides: bool,
+    ) -> list[Polygon]:
+        horizontal = self._rng.choice((True, False))
+        if horizontal:
+            first_a = (0.0, self._rng.uniform(20.0, height - 20.0))
+            first_b = (width, self._rng.uniform(20.0, height - 20.0))
+        else:
+            first_a = (self._rng.uniform(20.0, width - 20.0), 0.0)
+            first_b = (self._rng.uniform(20.0, width - 20.0), height)
+        halves = self._split_polygon_by_line(
+            self._rectangle_polygon(width, height),
+            first_a,
+            first_b,
+        )
+        if len(halves) != 2:
+            return halves
+
+        ordered = sorted(
+            halves,
+            key=lambda polygon: (
+                centroid(polygon)[1]
+                if horizontal
+                else centroid(polygon)[0]
+            ),
+        )
+        selected_indices = (
+            (0, 1)
+            if split_both_sides
+            else (self._rng.choice((0, 1)),)
+        )
+        result: list[Polygon] = []
+        for index, polygon in enumerate(ordered):
+            if index not in selected_indices:
+                result.append(polygon)
+                continue
+            ratio = self._rng.uniform(0.28, 0.72)
+            joint = (
+                first_a[0] + (first_b[0] - first_a[0]) * ratio,
+                first_a[1] + (first_b[1] - first_a[1]) * ratio,
+            )
+            if horizontal:
+                start = (
+                    self._rng.uniform(20.0, width - 20.0),
+                    0.0 if index == 0 else height,
+                )
+            else:
+                start = (
+                    0.0 if index == 0 else width,
+                    self._rng.uniform(20.0, height - 20.0),
+                )
+            result.extend(
+                self._split_polygon_by_line(
+                    polygon,
+                    start,
+                    joint,
+                )
+            )
+        return result
+
     def _field_polygons(
         self,
         count: int,
@@ -481,74 +764,66 @@ class PuzzleSimulator:
         height: float,
     ) -> list[Polygon]:
         if count == 2:
-            left_y = self._rng.uniform(20.0, height - 20.0)
-            right_y = self._rng.uniform(20.0, height - 20.0)
-            return [
-                ensure_positive(
-                    [(0.0, 0.0), (width, 0.0), (width, right_y), (0.0, left_y)]
-                ),
-                ensure_positive(
-                    [
-                        (0.0, left_y),
-                        (width, right_y),
-                        (width, height),
-                        (0.0, height),
-                    ]
-                ),
-            ]
+            self._cut_variant_key = "single_oblique"
+            return self._single_cut_polygons(width, height)
         if count == 3:
-            jitter = self._rng.uniform(-5.0, 5.0)
-            top_first = width / 3.0 + jitter
-            top_second = width * 2.0 / 3.0 - jitter
-            bottom_first = width / 3.0 - jitter * 0.7
-            bottom_second = width * 2.0 / 3.0 + jitter * 0.7
-            return [
-                ensure_positive(
-                    [(0.0, 0.0), (top_first, 0.0), (bottom_first, height), (0.0, height)]
-                ),
-                ensure_positive(
-                    [
-                        (top_first, 0.0),
-                        (top_second, 0.0),
-                        (bottom_second, height),
-                        (bottom_first, height),
-                    ]
-                ),
-                ensure_positive(
-                    [
-                        (top_second, 0.0),
-                        (width, 0.0),
-                        (width, height),
-                        (bottom_second, height),
-                    ]
-                ),
-            ]
-
-        top = (self._rng.uniform(width * 0.4, width * 0.6), 0.0)
-        right = (width, self._rng.uniform(height * 0.4, height * 0.6))
-        bottom = (self._rng.uniform(width * 0.4, width * 0.6), height)
-        left = (0.0, self._rng.uniform(height * 0.4, height * 0.6))
-        center_point = (
-            self._rng.uniform(width * 0.44, width * 0.56),
-            self._rng.uniform(height * 0.44, height * 0.56),
+            variant = self._rng.choice(("non_intersecting", "t_shape"))
+        else:
+            variant = self._rng.choice(
+                ("non_intersecting", "cross", "double_t")
+            )
+        self._cut_variant_key = variant
+        if variant == "non_intersecting":
+            return self._non_intersecting_polygons(count, width, height)
+        if variant == "cross":
+            return self._cross_cut_polygons(width, height)
+        return self._t_cut_polygons(
+            width,
+            height,
+            split_both_sides=variant == "double_t",
         )
-        return [
-            ensure_positive([(0.0, 0.0), top, center_point, left]),
-            ensure_positive([top, (width, 0.0), right, center_point]),
-            ensure_positive([center_point, right, (width, height), bottom]),
-            ensure_positive([left, center_point, bottom, (0.0, height)]),
-        ]
 
     @staticmethod
-    def _polygons_meet_field_constraints(polygons: list[Polygon]) -> bool:
+    def _polygons_meet_field_constraints(
+        polygons: list[Polygon],
+        width: float,
+        height: float,
+        expected_count: int,
+    ) -> bool:
+        if len(polygons) != expected_count:
+            return False
+        total_area = 0.0
         for polygon in polygons:
-            if len(polygon) > 5:
+            if not 3 <= len(polygon) <= 5:
                 return False
+            has_outer_edge = False
             for index, point in enumerate(polygon):
                 following = polygon[(index + 1) % len(polygon)]
                 if math.dist(point, following) < 20.0 - 1e-7:
                     return False
-        return True
+                if (
+                    abs(point[0]) <= 1e-6
+                    and abs(following[0]) <= 1e-6
+                ) or (
+                    abs(point[0] - width) <= 1e-6
+                    and abs(following[0] - width) <= 1e-6
+                ) or (
+                    abs(point[1]) <= 1e-6
+                    and abs(following[1]) <= 1e-6
+                ) or (
+                    abs(point[1] - height) <= 1e-6
+                    and abs(following[1] - height) <= 1e-6
+                ):
+                    has_outer_edge = True
+                if not (
+                    -1e-6 <= point[0] <= width + 1e-6
+                    and -1e-6 <= point[1] <= height + 1e-6
+                ):
+                    return False
+            if not has_outer_edge:
+                return False
+            total_area += polygon_area(polygon)
+        return abs(total_area - width * height) <= 0.01
 
     def _random_pose(
         self,
@@ -610,16 +885,17 @@ class PuzzleSimulator:
             self._piece_count = 4
             self._target_width_mm = 100.0
             self._target_height_mm = 60.0
+            self._cut_variant_key = "official"
             return self._build_pieces(self._official_polygons())
 
-        self._piece_count = (
-            int(requested_piece_count)
+        self._piece_count = int(
+            requested_piece_count
             if requested_piece_count is not None
             else self._rng.choice([2, 3, 4])
         )
         if self._piece_count not in {2, 3, 4}:
             raise SimulationError("invalid_piece_count", "现场题碎片数量必须为 2、3 或 4。")
-        for _ in range(80):
+        for _ in range(260):
             self._target_width_mm = float(self._rng.randint(90, 120))
             self._target_height_mm = float(self._rng.randint(50, 90))
             polygons = self._field_polygons(
@@ -627,8 +903,17 @@ class PuzzleSimulator:
                 self._target_width_mm,
                 self._target_height_mm,
             )
-            if self._polygons_meet_field_constraints(polygons):
-                return self._build_pieces(polygons)
+            if self._polygons_meet_field_constraints(
+                polygons,
+                self._target_width_mm,
+                self._target_height_mm,
+                self._piece_count,
+            ):
+                try:
+                    return self._build_pieces(polygons)
+                except SimulationError as error:
+                    if error.code != "generation_failed":
+                        raise
         raise SimulationError("generation_failed", "未能生成满足边长约束的现场随机题。")
 
     def _render_current(self) -> None:
@@ -657,6 +942,7 @@ class PuzzleSimulator:
                 "width_mm": self._target_width_mm,
                 "height_mm": self._target_height_mm,
             },
+            "cut_variant": self._cut_variant_key,
             "poker_pattern": (
                 dict(self._poker_pattern)
                 if self._poker_pattern is not None
@@ -794,6 +1080,10 @@ class PuzzleSimulator:
                 divider_color=self._divider_color,
                 table_color=self._table_color,
                 time_limit_s=self._time_limit_s,
+                cut_variant=self._cut_variant_key,
+                cut_variant_label=CUT_VARIANT_LABELS[
+                    self._cut_variant_key
+                ],
             )
             self._render_current()
             return self.state()
@@ -1490,6 +1780,10 @@ class PuzzleSimulator:
                     "piece_count": self._piece_count,
                     "target_width_mm": self._target_width_mm,
                     "target_height_mm": self._target_height_mm,
+                    "cut_variant": self._cut_variant_key,
+                    "cut_variant_label": CUT_VARIANT_LABELS[
+                        self._cut_variant_key
+                    ],
                     "poker_pattern": (
                         dict(self._poker_pattern)
                         if self._poker_pattern is not None
